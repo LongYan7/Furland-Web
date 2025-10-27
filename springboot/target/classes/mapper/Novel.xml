@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.springboot.mapper.NovelMapper">
+
+    <insert id="save">
+        insert into novel(novelID, title, route, status) values(#{novelID}, #{title}, #{route}, #{status})
+    </insert>
+
+    <update id="updateById">
+        update novel set novelID = #{ novelID }, title = #{ title }, route = #{ route }, status = #{status} where novelID = #{ novelID }
+    </update>
+
+    <delete id="deleteById">
+        delete from novel where novelID = #{ novelID }
+    </delete>
+
+    <select id="listNovels" resultType="com.example.springboot.entity.Novel">
+        select n.id, n.novelID, n.title, n.route, n.status, GROUP_CONCAT(t.name) as Tags, GROUP_CONCAT(t.tagID) as TagIDs from novel n
+            left join novel_tag nt on n.novelID = nt.novelID
+            left join tag t on nt.tagID = t.tagID
+                group by n.id, n.novelID, n.title, n.route, n.status
+                order by n.novelID
+    </select>
+
+    <select id="listByCondition" resultType="com.example.springboot.entity.Novel">
+        select * from novel
+            <where>
+                <if test="title != null and title != ''">
+                    title like concat('%', #{ title }, '%')
+                </if>
+                <if test="route != null and route != ''">
+                    and route like concat('%', #{ route }, '%')
+                </if>
+                <if test="status != null and status != ''">
+                    and status like concat('%', #{ status }, '%')
+                </if>
+            </where>
+    </select>
+
+    <select id="listNovelsWithTags" resultType="com.example.springboot.entity.DTO.NovelDTO">
+        select n.id, n.novelID, n.title, n.route, n.status, GROUP_CONCAT(t.name) as Tags, GROUP_CONCAT(t.tagID) as TagIDs from novel n
+            left join novel_tag nt on n.novelID = nt.novelID
+            left join tag t on nt.tagID = t.tagID
+                group by n.id, n.novelID, n.title, n.route, n.status
+                    order by n.novelID
+    </select>
+
+    <select id="getById" resultType="com.example.springboot.entity.Novel">
+        select * from novel where novelID = #{ novelID }
+    </select>
+</mapper>
